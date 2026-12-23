@@ -186,6 +186,9 @@ table.bench th:first-child,table.bench td:first-child{text-align:left}
 table.bench td{padding:9px 4px;text-align:right;border-top:1px solid var(--line)}
 table.bench tr[data-act]{cursor:pointer}
 .best{color:var(--warn)}
+table.ex{margin:10px 0}
+table.ex th,table.ex td{padding:7px 3px;white-space:nowrap}
+@media(max-width:359px){table.ex{font-size:12px}table.ex th{font-size:10px;letter-spacing:-.04em}table.ex th,table.ex td{padding:7px 1px}}
 .day{background:var(--s1);border-radius:14px;padding:10px 14px;margin:8px 0}
 .day-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .dl{font-size:14px;margin-top:5px}
@@ -255,14 +258,14 @@ const TRACK_KEYS = Object.keys(TRACKS);
 const DEFAULT_PRESETS = [
   { id: 'a0', track: 'A', name: 'ゆっくり', bpm: 110, work: 180, rest: 60, sets: 3 },
   { id: 'a1', track: 'A', name: 'ターゲット', bpm: 128, work: 180, rest: 60, sets: 3 },
-  { id: 'a2', track: 'A', name: 'チャレンジ', bpm: 150, work: 30,  rest: 30, sets: 10 },
+  { id: 'a2', track: 'A', name: 'チャレンジ', bpm: 150, work: 30,  rest: 30, sets: 5 },
   { id: 'a3', track: 'A', name: '持続', bpm: 110, work: 300, rest: 60, sets: 2 },
   { id: 'b1', track: 'B', name: 'ゆっくり', bpm: 160, work: 90,  rest: 60, sets: 3 },
   { id: 'b2', track: 'B', name: 'ターゲット', bpm: 188, work: 30,  rest: 30, sets: 8 },
   { id: 'b3', track: 'B', name: 'チャレンジ', bpm: 200, work: 30,  rest: 30, sets: 5 },
-  { id: 'c3', track: 'C', name: 'ゆっくり', bpm: 72,  work: 60,  rest: 20, sets: 3 },
-  { id: 'c1', track: 'C', name: 'ターゲット', bpm: 89,  work: 15,  rest: 15, sets: 8,  bars: 4 },
-  { id: 'c2', track: 'C', name: 'チャレンジ', bpm: 96,  work: 30,  rest: 30, sets: 4 },
+  { id: 'c3', track: 'C', name: 'ゆっくり', bpm: 95,  work: 60,  rest: 30, sets: 3 },
+  { id: 'c1', track: 'C', name: 'ターゲット', bpm: 100, work: 24,  rest: 30, sets: 5,  bars: 10 },
+  { id: 'c2', track: 'C', name: 'チャレンジ', bpm: 108, work: 30,  rest: 30, sets: 4 },
   { id: 'd1', track: 'D', name: '片手16分・両手32分', bpm: 80, work: 120, rest: 30, sets: 3, bars: 40 },
 ];
 // 呼び名：ゆっくり＝遅めで形を固める／ターゲット＝目標テンポで長さを伸ばす／チャレンジ＝目標より速く。一部でもできればよい、ターゲットを楽にするため／持続＝ゆっくりのテンポで長く続ける。この順に練習する
@@ -699,16 +702,18 @@ function renderGuide() {
       <ul>
         <li>目標と<b>同じ動き方のまま</b>打てる、一番遅いテンポにします。遅すぎると別の動きの練習になります。</li>
         <li>長めに打ちますが、<b>1分×3のように短く区切る</b>と、集中が切れずに正確な形のまま打てます。</li>
+        <li>最初はターゲットの8割くらいのテンポから。ターゲットが上がったら、<b>ゆっくりも一緒に上げます</b>。</li>
         <li>ねらいは「確実にできる」こと。</li>
       </ul>
       <h3>ターゲット ── 本番の尺で確実に</h3>
       <ul>
-        <li>目標のテンポで、<b>実際の曲の長さ（小節数）</b>で打ちます。ワークは「小節にする」で小節数で決められます。</li>
-        <li>全セットきれいに打てた日が<b>2回続いたら＋4</b>。テンポか長さのどちらか1つだけ上げます。</li>
+        <li>テンポと長さは、<b>どちらか1つだけ</b>上げます。先に4小節くらいの短さで目標のテンポまで上げ、<b>届いてから実際の曲の長さに伸ばします</b>。ワークは「小節にする」で小節数で決められます。</li>
+        <li>チャレンジの後で楽に感じたら、その日のうちに上げてかまいません。目標が遠いうちは大きめに、<b>近づいたら＋2〜4ずつ</b>。崩れたら前のテンポに戻します。</li>
+        <li>上げていいか迷ったら、全セットきれいに打てた日が2回続いてからにします。</li>
       </ul>
       <h3>チャレンジ ── 一瞬でもできる瞬間を作る</h3>
       <ul>
-        <li>ターゲットより速いテンポ（＋8前後）で打ちます。<b>全部できなくていい</b>。一瞬・一部でもできればOK。</li>
+        <li>ターゲットより速いテンポ（＋8〜10くらい）で打ちます。<b>全部できなくていい</b>。一瞬・一部でもできればOK。</li>
         <li>ワークは長めにとって、その中で何度もやり直します。</li>
         <li>休憩は<b>長め（30秒くらい）</b>に。疲れた状態では「一瞬できる」最高の動きが出にくいからです。</li>
         <li>ねらいは、ターゲットを楽にすること。</li>
@@ -729,7 +734,21 @@ function renderGuide() {
         <li>ターゲットを1セット。チャレンジの後で<b>楽に感じるか</b>を体で確かめます。</li>
         <li>持続（やる日だけ）</li>
       </ol>
+      <p>テンポを上げたい時期は、<b>ターゲットとチャレンジを交互に</b>くり返します。チャレンジの直後は、ターゲットが楽に感じやすくなります。</p>
       <p>記録は終わると自動で保存され、同じメニューを選んだまま練習画面に戻ります。次に何をやるかは自分で選びます。テンポを変えると、その数値がメニューに自動で保存されます。新しい難しい動きは、<b>疲れていない練習の最初</b>にやると効果的です。</p>
+    </div>
+    <div class="card guide">
+      <h2>実際の練習の例</h2>
+      <p>曲の中のキックのフレーズを、♩60から目標の♩100まで上げたときの記録です（トラックC）。数字はその日の一番速いテンポです。</p>
+      <table class="bench ex"><tr><th></th><th>ゆっくり</th><th>ターゲット</th><th>長さ</th><th>チャレンジ</th></tr>
+        ${[['1日目', 50, 60, '2分', 76], ['2日目', 56, 75, '1分', 88], ['4日目', 60, 85, '4小節', 96], ['6日目', 72, 94, '4小節', 100], ['7日目', 80, 100, '4小節', 108], ['9日目', 80, 100, '10小節', 108], ['13日目', 95, 104, '10小節', 108], ['仕上げ', 95, 100, '10小節', 108]]
+          .map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>
+      <ul>
+        <li><b>短くして速く、届いてから長く。</b>4小節に区切って♩100まで上げ、その後で10小節に伸ばしました。</li>
+        <li><b>崩れたら戻る。</b>7日目は♩98で崩れたので♩94に戻し、チャレンジをはさんでもう一度♩98へ上げました。</li>
+        <li><b>目標を少し超えてから戻す。</b>♩104まで試して、最後は曲のテンポの♩100で固めました。</li>
+      </ul>
+      <p>上がり方は人それぞれです。数字ではなく、進め方を参考にしてください。</p>
     </div>
     <div class="card guide">
       <h2>崩れたとき（チャレンジポイント）</h2>
