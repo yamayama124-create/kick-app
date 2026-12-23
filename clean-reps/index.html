@@ -12,6 +12,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>Clean Reps</title>
+<meta name="description" content="きれいな反復を積み上げるための練習タイマー。クリックに合わせて、練習と休憩をセットで区切ります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clean Reps｜練習タイマー">
+<meta property="og:description" content="きれいな反復を積み上げるための練習タイマー。クリックに合わせて、練習と休憩をセットで区切ります。">
+<meta property="og:url" content="https://yamayama124-create.github.io/kick-app/clean-reps/">
+<meta property="og:image" content="https://yamayama124-create.github.io/kick-app/clean-reps/icon-512.png">
+<meta name="twitter:card" content="summary">
 <style>
 :root{
   --bg:#0c0e11;--s1:#161a20;--s2:#1f242c;--s3:#2b323c;
@@ -62,6 +69,12 @@ h3{font-size:16px;margin:22px 0 10px;color:var(--mu);font-weight:600;letter-spac
 .tc-go{margin-top:12px;color:var(--tc);font-weight:700;font-size:17px}
 .notice{display:block;width:100%;text-align:left;background:#2a2410;border:1px solid #5a4a12;color:var(--warn);border-radius:14px;padding:12px 14px;margin:12px 0}
 
+.intro{border:1px solid var(--s3)}
+.intro h2{margin-bottom:4px}
+.intro ol{margin:10px 0 4px}
+.intro li{margin-bottom:8px}
+.openout{display:block;text-align:center;text-decoration:none;background:var(--a);color:#111;border-radius:12px;padding:12px 8px;margin:10px 0;font-weight:700}
+
 /* practice */
 .seg{display:flex;background:var(--s1);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;padding:12px 4px;border-radius:10px;font-weight:700;font-size:15px;color:var(--mu);line-height:1.25}
@@ -86,11 +99,12 @@ h3{font-size:16px;margin:22px 0 10px;color:var(--mu);font-weight:600;letter-spac
 .bpm-big b{font-size:72px;line-height:1.05}
 .steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .steps4 button,.stepper button{background:var(--s3);border-radius:12px;font-size:22px;font-weight:700;padding:12px 0}
-.stepper{display:grid;grid-template-columns:minmax(52px,1fr) 64px minmax(90px,120px) 64px;align-items:center;gap:8px;margin-top:12px}
+.stepper{display:grid;grid-template-columns:minmax(78px,1fr) 56px minmax(84px,120px) 56px;align-items:center;gap:8px;margin-top:12px}
 .stepper .k{color:var(--mu);font-size:15px;white-space:nowrap;line-height:1.2}
 .stepper .v{text-align:center;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .stepper .v small{display:block;font-size:12px;color:var(--mu);font-weight:400}
 .stepper .unit{font-size:12px;padding:3px 8px;margin-top:4px;border-radius:8px;font-weight:600;color:var(--tc,var(--a))}
+@media(max-width:359px){.stepper{grid-template-columns:76px 44px 1fr 44px;gap:5px}}
 .total{margin-top:14px;color:var(--mu);font-size:14px;text-align:center}
 .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tg{background:var(--s2);border-radius:12px;padding:12px;font-size:15px;text-align:left}
@@ -303,6 +317,34 @@ function go(s) {
 }
 function render() { if (screen === 'home') renderHome(); else if (screen === 'practice') renderPractice(); else if (screen === 'guide') renderGuide(); else renderHistory(); }
 
+/* ========== はじめて開いた人向けの案内 ========== */
+const UA = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1); // iPadのSafariはMacと名乗る
+const isLINE = /\bLine\//.test(UA);
+const isInstalled = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// iPhone・iPadのSafariは、しばらく開かないサイトの保存データを消すことがある。ホーム画面に追加したものは別扱いで、保存場所も別になる
+function installHTML() {
+  if (isLINE) return `今はLINEの中で開いています。先にふだんのブラウザで開き直してください。
+    <a class="openout" href="./?openExternalBrowser=1">ブラウザで開く</a>
+    開かないときは、LINEの画面のメニューから「ブラウザで開く」を選びます。`;
+  if (isIOS) return `Safariの共有ボタン（□に↑の印。見当たらなければ「…」の中）→「ホーム画面に追加」。追加したアイコンから開いてください。
+    Safariのまま使うと、しばらく開かないうちに<b>記録が消えることがあります</b>。`;
+  if (/Android/.test(UA)) return 'Chromeのメニュー（︙）→「ホーム画面に追加」。追加したアイコンから開くと、アプリのように全画面で使えます。';
+  return 'スマホやタブレットで使うときは、ブラウザのメニューから「ホーム画面に追加」して、追加したアイコンから開いてください。';
+}
+function introHTML() {
+  if (prefs.introDone) return '';
+  return `<div class="card guide intro">
+    <h2>はじめに</h2>
+    <ol>
+      ${isInstalled() ? '' : `<li><b>ホーム画面に追加してから使う。</b><br>${installHTML()}</li>`}
+      <li><b>テンポは自分に合わせる。</b><br>入っている数字は例です。自分がきれいに叩けるテンポに変えてください。変えたテンポは自動で保存されます。</li>
+      <li><b>崩れたら止める。</b><br>練習中に崩れたら「崩れた → リセットへ」。短く休んで、次のセットをきれいに叩きます。</li>
+    </ol>
+    <div class="btnrow"><button data-go="guide">考え方を読む</button><button class="primary" data-act="introclose">わかった</button></div>
+  </div>`;
+}
+
 /* ========== ホーム ========== */
 function renderHome() {
   const now = new Date(), today = ymd(now);
@@ -324,12 +366,13 @@ function renderHome() {
   $('#scr-home').innerHTML = `
     <h1>Clean Reps</h1>
     <div class="mu">${now.getMonth() + 1}月${now.getDate()}日(${WD[now.getDay()]})　崩れたら止めて、リセットして再開。</div>
+    ${introHTML()}
     <div class="today">
       <div><span class="mu small">今日</span><b>${tl.length}回</b><span class="mu small">ワーク ${fmtL(sum(tl, 'total'))}</span></div>
       <div><span class="mu small">今週</span><b>${wl.length}回</b><span class="mu small">ワーク ${fmtL(sum(wl, 'total'))}</span></div>
     </div>
     ${TRACK_KEYS.map(card).join('')}
-    ${benchDone ? '' : `<button class="notice" data-act="benchnew">今月のベンチマークがまだです（月1回）　→ 記録する</button>`}`;
+    ${benchDone || !logs.length ? '' : `<button class="notice" data-act="benchnew">今月のベンチマークがまだです（月1回）　→ 記録する</button>`}`;
 }
 
 /* ========== 練習設定 ========== */
@@ -640,12 +683,13 @@ function renderGuide() {
       <p><b>崩れたまま打ち続けない。</b>崩れる前に止めて、短く休んで（リセット）、きれいな反復だけを積み上げます。崩れた動きを何度も繰り返すと、崩れた動きのほうが体に残るからです。休憩は「サボり」ではなく、練習の一部です。</p>
     </div>
     <div class="card guide">
-      <h2>A・B・Cの使い分け</h2>
-      <p>練習の目的ごとに3つのトラックがあります。楽器やフレーズは問いません。目標の文は練習画面で自由に書き換えられます。</p>
+      <h2>A・B・C・Dの使い分け</h2>
+      <p>練習の目的ごとに4つのトラックがあります。楽器やフレーズは問いません。目標の文は練習画面で自由に書き換えられます。</p>
       <ul>
         <li><b>A：確実</b> ── 決めたテンポで、きれいに続けられるようにする。ルーディメンツの定着、基礎の形づくりなど。</li>
         <li><b>B：瞬発</b> ── 速いテンポを短い時間で出す。スネアの基礎練やシングル・ダブルのスピードアップなど。</li>
         <li><b>C：フレーズ</b> ── 曲の中のフレーズを、実際の小節数で目標のテンポまで上げる。</li>
+        <li><b>D：オルタネート</b> ── 片手16分と両手32分を行き来する練習。切り替えのつなぎ目をきれいにする。</li>
       </ul>
     </div>
     <div class="card guide">
@@ -710,6 +754,15 @@ function renderGuide() {
     <div class="card guide">
       <h2>上達は寝ている間にも進む</h2>
       <p>体の動きは、練習した後の睡眠中にも固まっていきます。その日にできなくても、翌日できるようになることはよくあります。その日の出来だけで判断せず、記録の「日ごとのまとめ」で数日単位の伸びを見てください。</p>
+    </div>
+    <div class="card guide">
+      <h2>記録の保存について</h2>
+      <ul>
+        <li>記録は<b>この端末の中だけ</b>に保存されます。先生やアプリを作った人に送られることはありません。</li>
+        <li>スマホとタブレットなど、別の端末とは共有されません。ブラウザで開いたものとホーム画面のアイコンから開いたものも、記録が別になることがあります。</li>
+        <li>ホーム画面のアイコンを消すと、記録も消えることがあります。機種変更の前などは、記録画面のいちばん下の「バックアップを保存」でファイルに残し、新しいほうで「バックアップから戻す」を押してください。</li>
+      </ul>
+      ${isInstalled() ? '' : `<h3>ホーム画面への追加</h3><p>${installHTML()}</p>`}
     </div>`;
 }
 
@@ -892,6 +945,8 @@ async function shareFile(name, text, type) {
 
 /* ========== ボタンの動き ========== */
 const ACT = {
+  introclose() { prefs.introDone = true; savePrefs(); renderHome(); window.scrollTo(0, 0); },
+
   // 練習設定
   track(v) { prefs.track = v; savePrefs(); initCur(); renderPractice(); },
   preset(v) { selectPreset(v); renderPractice(); },
@@ -1150,7 +1205,7 @@ if (!prefs.migD) {
   if (!presets.some(p => p.track === 'D')) DEFAULT_PRESETS.filter(p => p.track === 'D').forEach(p => presets.push({ ...p }));
   prefs.migD = 1; save('presets', presets); savePrefs();
 }
-sortLogs(); initCur(); go('practice');
+sortLogs(); initCur(); go(freshInstall ? 'home' : 'practice');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
